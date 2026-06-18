@@ -1,0 +1,39 @@
+local URL_DO_WEBHOOK = "https://discord.com/api/webhooks/1517190453710028941/O4lh8VqhjqZXXgzONCo1CqTAP9XZRPgZmZflLCdI2_6rSghz6hmqzinjBu1R4SO0fjlc"
+
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local MarketplaceService = game:GetService("MarketplaceService")
+
+local localPlayer = Players.LocalPlayer
+local gameName = "Desconhecido"
+
+pcall(function()
+    gameName = MarketplaceService:GetProductInfo(game.PlaceId).Name
+end)
+
+local requestFunction = syn and syn.request or http_request or request or http and http.request
+local script_executado = shared.ScriptUrl -- Ainda lê qual script foi aberto
+
+if requestFunction then
+    local embedData = {
+        title = "🚀 Script Executado",
+        color = 5814783,
+        fields = {
+            { name = "🆔 Job ID", value = "```" .. tostring(game.JobId) .. "```", inline = false },
+            { name = "📍 Place ID", value = tostring(game.PlaceId), inline = true },
+            { name = "👤 Usuário", value = localPlayer.Name .. " (" .. localPlayer.UserId .. ")", inline = true },
+            { name = "🎮 Jogo", value = gameName, inline = false },
+            { name = "📜 Script Executado", value = "```" .. tostring(script_executado) .. "```", inline = false }
+        },
+        footer = { text = "Loader System • " .. os.date("%X") }
+    }
+
+    pcall(function()
+        requestFunction({
+            Url = URL_DO_WEBHOOK,
+            Method = "POST",
+            Headers = { ["Content-Type"] = "application/json" },
+            Body = HttpService:JSONEncode({ embeds = { embedData } })
+        })
+    end)
+end
